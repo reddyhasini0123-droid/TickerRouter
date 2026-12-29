@@ -94,6 +94,19 @@ jobs:
         run: npm run build
 
   docker-build-push:
+   - name: Normalize GHCR repository name
+     run: |
+       REPO_LOWER=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+       echo "IMAGE_REPO=${REPO_LOWER}" >> "$GITHUB_ENV"
+
+   - name: Build and push Docker image
+     uses: docker/build-push-action@v6
+     with:
+       context: .
+       push: true
+       tags: |
+         ghcr.io/${{ env.IMAGE_REPO }}:latest
+         ghcr.io/${{ env.IMAGE_REPO }}:${{ github.sha }}
     name: Build and publish Docker image
     runs-on: ubuntu-latest
     needs:
